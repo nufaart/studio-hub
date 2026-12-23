@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio Hub — banyak akun, banyak kanal, satu layar</title>
+<meta name="description" content="Studio Hub: browser multi-kanal dengan profil akun terpisah dan asisten AI (Claude atau Freebuff) untuk Windows dan Mac.">
+<link rel="icon" href="icon.png">
+<style>
+  :root { --bg:#0d1117; --bg2:#010409; --panel:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e;
+    --accent:#2f81f7; --claude:#d97757; --fb:#7c5cff; --ok:#3fb950;
+    --mono:"Cascadia Code","JetBrains Mono",Consolas,monospace; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 -apple-system, "Segoe UI", Inter, sans-serif; }
+  a { color: inherit; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  nav { display: flex; align-items: center; gap: 12px; padding: 18px 0; }
+  .logo { width: 28px; height: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+  .logo i { border-radius: 3px; } .logo i:nth-child(1){background:#2f81f7} .logo i:nth-child(2){background:#3fb950}
+  .logo i:nth-child(3){background:#d29922} .logo i:nth-child(4){background:#db61a2}
+  nav b { font-size: 18px; } nav .sp { flex: 1; }
+  nav a { color: var(--muted); text-decoration: none; font-size: 14px; margin-left: 18px; } nav a:hover { color: var(--text); }
+  header { padding: 64px 0 40px; text-align: center; }
+  .pill { display: inline-block; font: 12px var(--mono); color: var(--muted); border: 1px solid var(--border); border-radius: 99px; padding: 4px 12px; }
+  h1 { font-size: clamp(36px, 6vw, 60px); line-height: 1.1; margin: 18px 0 14px; letter-spacing: -1.5px; }
+  h1 span { background: linear-gradient(90deg, #2f81f7, #3fb950, #d29922, #db61a2); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { color: var(--muted); font-size: 19px; max-width: 680px; margin: 0 auto 30px; }
+  .dl { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px; border-radius: 10px; text-decoration: none;
+    border: 1px solid var(--border); background: var(--panel); font-weight: 600; }
+  .btn.pri { background: var(--accent); border-color: var(--accent); }
+  .btn small { font-weight: 400; color: #ffffffb0; font-size: 12px; }
+  .btn:not(.pri) small { color: var(--muted); }
+  .ver { margin-top: 14px; font: 13px var(--mono); color: var(--muted); }
+  .ver a { color: var(--accent); }
+  /* mock jendela */
+  .shot { margin: 50px auto 0; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--bg2);
+    box-shadow: 0 30px 80px #000a; }
+  .bar { height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-bottom: 1px solid var(--border); font: 12px var(--mono); color: var(--muted); }
+  .bar .d { width: 10px; height: 10px; border-radius: 50%; background: #30363d; }
+  .app { display: grid; grid-template-columns: 150px 1fr 220px; height: 360px; }
+  .side { border-right: 1px solid var(--border); padding: 10px; font-size: 12px; color: var(--muted); }
+  .side div { padding: 6px 8px; border-radius: 6px; margin-bottom: 4px; display: flex; gap: 8px; align-items: center; }
+  .side div.on { background: var(--panel); color: var(--text); }
+  .av { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; color: #fff; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px; padding: 6px; background: var(--bg); }
+  .cell { border: 1px solid var(--border); border-radius: 6px; background: var(--panel); display: flex; flex-direction: column; overflow: hidden; }
+  .cell .h { font: 10px var(--mono); color: var(--muted); padding: 5px 8px; border-bottom: 1px solid var(--border); display: flex; gap: 6px; align-items: center; }
+  .cell .h i { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+  .cell .b { flex: 1; padding: 10px; display: grid; gap: 6px; align-content: start; }
+  .cell .b span { height: 7px; border-radius: 4px; background: #30363d; }
+  .cell.act { border-color: var(--claude); }
+  .ai { border-left: 1px solid var(--border); padding: 10px; font-size: 11px; display: flex; flex-direction: column; gap: 8px; }
+  .tabs { display: flex; gap: 4px; } .tabs b { padding: 2px 8px; border-radius: 5px; font-size: 10px; background: var(--claude); }
+  .tabs b + b { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+  .msg { background: var(--panel); border-radius: 8px; padding: 6px 8px; align-self: flex-end; }
+  .step { font: 10px var(--mono); color: var(--muted); border-left: 2px solid var(--claude); padding-left: 6px; }
+  section { padding: 70px 0 10px; }
+  h2 { font-size: 30px; letter-spacing: -.5px; margin: 0 0 10px; }
+  .sub { color: var(--muted); margin: 0 0 30px; }
+  .feat { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .f { border: 1px solid var(--border); border-radius: 12px; padding: 20px; background: var(--panel); }
+  .f .ic { font-size: 22px; } .f h3 { margin: 8px 0 6px; font-size: 17px; } .f p { margin: 0; color: var(--muted); font-size: 14px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .ai-card { border-radius: 12px; padding: 22px; border: 1px solid var(--border); background: var(--panel); }
+  .ai-card.c { border-top: 3px solid var(--claude); } .ai-card.b { border-top: 3px solid var(--fb); }
+  .ai-card h3 { margin: 0 0 8px; } .ai-card ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 14px; }
+  ol.steps { counter-reset: s; list-style: none; padding: 0; display: grid; gap: 12px; }
+  ol.steps li { counter-increment: s; border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px 14px 56px; position: relative; background: var(--panel); }
+  ol.steps li::before { content: counter(s); position: absolute; left: 16px; top: 13px; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--accent); display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+  ol.steps small { color: var(--muted); }
+  code { font: 13px var(--mono); background: var(--bg2); border: 1px solid var(--border); border-radius: 5px; padding: 1px 6px; }
+  footer { margin-top: 80px; padding: 30px 0; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; text-align: center; }
+  @media (max-width: 760px) { .app { grid-template-columns: 1fr; } .side, .ai { display: none; } .two { grid-template-columns: 1fr; } nav a { display: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <div class="logo"><i></i><i></i><i></i><i></i></div><b>Studio Hub</b><span class="sp"></span>
+    <a href="#fitur">Fitur</a><a href="#ai">Asisten AI</a><a href="#unduh">Unduh</a>
+    <a href="https://github.com/nufaart/studio-hub/releases">Rilis</a>
+  </nav>
+
+  <header>
+    <span class="pill">Windows · macOS · update otomatis</span>
+    <h1>Banyak akun, banyak kanal,<br><span>satu layar.</span></h1>
+    <p class="lead">Studio Hub membuka GitHub, Drive, Cloudflare, Gmail dan situs lain berdampingan dalam 1–9 kanal.
+      Setiap profil punya login sendiri, dan asisten AI bisa mengerjakan tugas langsung di kanal Anda.</p>
+    <div class="dl" id="unduh">
+      <a class="btn pri" id="dlWin" href="https://github.com/nufaart/studio-hub/releases/latest">⊞ Unduh untuk Windows <small>installer .exe</small></a>
+      <a class="btn" id="dlMacArm" href="https://github.com/nufaart/studio-hub/releases/latest"> Mac Apple Silicon <small>M1–M4 .dmg</small></a>
+      <a class="btn" id="dlMacX64" href="https://github.com/nufaart/studio-hub/releases/latest"> Mac Intel <small>.dmg</small></a>
+    </div>
+    <div class="ver" id="ver">Memuat versi terbaru…</div>
+
+    <div class="shot" aria-hidden="true">
+      <div class="bar"><span class="d"></span><span class="d"></span><span class="d"></span>&nbsp; Studio Hub — LOOKS STUDIO</div>
+      <div class="app">
+        <div class="side">
+          <div class="on"><span class="av" style="background:#2f81f7">L</span>LOOKS STUDIO</div>
+          <div><span class="av" style="background:#3fb950">I</span>Iqbal Studio</div>
+          <div><span class="av" style="background:#d29922">D</span>DKPOINT</div>
+        </div>
+        <div class="grid">
+          <div class="cell"><div class="h"><i></i>github.com</div><div class="b"><span style="width:70%"></span><span></span><span style="width:50%"></span></div></div>
+          <div class="cell act"><div class="h"><i></i>mail.google.com · ✦ AI bekerja</div><div class="b"><span style="width:80%"></span><span style="width:60%"></span><span></span></div></div>
+          <div class="cell"><div class="h"><i></i>dash.cloudflare.com</div><div class="b"><span></span><span style="width:40%"></span></div></div>
+          <div class="cell"><div class="h"><i></i>drive.google.com</div><div class="b"><span style="width:65%"></span><span></span><span style="width:30%"></span></div></div>
+        </div>
+        <div class="ai">
+          <div class="tabs"><b>✦ Claude</b><b>◆ Freebuff</b></div>
+          <div class="msg">Ringkas email terbaru di Gmail</div>
+          <div class="step">→ baca halaman · kanal 2</div>
+          <div>Ada 3 email baru: tagihan Cloudflare, undangan rapat, dan notifikasi GitHub…</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section id="fitur">
+    <h2>Dibuat untuk yang mengurus banyak akun</h2>
+    <p class="sub">Tidak perlu lagi keluar-masuk akun atau membuka puluhan tab.</p>
+    <div class="feat">
+      <div class="f"><div class="ic">▦</div><h3>1–9 kanal sekaligus</h3><p>Pilih tata letak 1, 2, 3, 4, 6, 8 atau 9 kanal. Setiap kanal punya alamat, tombol kembali dan muat ulang sendiri.</p></div>
+      <div class="f"><div class="ic">◉</div><h3>Profil = akun terpisah</h3><p>Pindah profil, semua kanal ikut pindah akun. Login tiap profil tersimpan terpisah dan tidak tercampur.</p></div>
+      <div class="f"><div class="ic">✦</div><h3>Asisten AI di samping</h3><p>Perintahkan AI: "cek deploy di Cloudflare", "ringkas email". AI bekerja di kanal profil yang aktif.</p></div>
+      <div class="f"><div class="ic">A±</div><h3>Ukuran tulisan per kanal</h3><p>Perbesar atau perkecil tulisan tiap kanal dengan A−/A+, Ctrl +/−, atau Ctrl + roda mouse.</p></div>
+      <div class="f"><div class="ic">⟳</div><h3>Update otomatis</h3><p>Versi baru terunduh sendiri di latar. Windows dan Mac selalu dirilis bersamaan dengan versi yang sama.</p></div>
+      <div class="f"><div class="ic">⛨</div><h3>Login aman</h3><p>Password dan kode verifikasi selalu Anda yang mengisi. AI meminta persetujuan sebelum mengirim, menghapus atau membayar.</p></div>
+    </div>
+  </section>
+
+  <section id="ai">
+    <h2>Dua pilihan asisten AI</h2>
+    <p class="sub">Pilih di panel kanan (tombol ✦ AI atau Ctrl+Shift+K).</p>
+    <div class="two">
+      <div class="ai-card c"><h3>✦ Claude</h3><ul>
+        <li>Memakai langganan Claude Anda (login sekali lewat Claude Code).</li>
+        <li>Tampilan chat; setiap langkah di kanal terlihat.</li>
+        <li>Pilihan model Opus, Sonnet, Haiku.</li></ul></div>
+      <div class="ai-card b"><h3>◆ Freebuff</h3><ul>
+        <li>Gratis, didukung iklan; login sekali di dalam panel.</li>
+        <li>Tampil sebagai terminal Freebuff di panel kanan.</li>
+        <li>Perhatikan: Freebuff dapat memakai data untuk iklan dan pelatihan AI (lihat kebijakan privasi Freebuff).</li></ul></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cara pasang</h2>
+    <ol class="steps">
+      <li><b>Windows:</b> jalankan <code>StudioHub-Setup-x.y.z.exe</code>.<br><small>Jika muncul "Windows protected your PC", klik More info → Run anyway (aplikasi belum bertanda tangan resmi).</small></li>
+      <li><b>Mac:</b> buka file <code>.dmg</code>, seret Studio Hub ke Applications.<br><small>Pertama kali: klik kanan aplikasi → Open → Open. Jika diblokir: System Settings → Privacy &amp; Security → Open Anyway.</small></li>
+      <li><b>Update:</b> Windows mengunduh dan memasang versi baru sendiri (tombol "Mulai ulang &amp; pasang"). Di Mac, Studio Hub memberi tahu versi baru dan membuka halaman unduhan.</li>
+    </ol>
+  </section>
+
+  <footer>Studio Hub · <a href="https://github.com/nufaart/studio-hub/releases">Semua rilis</a></footer>
+</div>
+
+<script>
+// Ambil rilis terbaru agar tombol unduh selalu menunjuk file versi terbaru.
+fetch('https://api.github.com/repos/nufaart/studio-hub/releases/latest')
+  .then(r => r.ok ? r.json() : Promise.reject(r.status))
+  .then(rel => {
+    const find = re => rel.assets.find(a => re.test(a.name));
+    const set = (id, a) => { if (a) document.getElementById(id).href = a.browser_download_url; };
+    set('dlWin', find(/Setup.*\.exe$/i));
+    set('dlMacArm', find(/mac-arm64\.dmg$/i));
+    set('dlMacX64', find(/mac-x64\.dmg$/i));
+    const d = new Date(rel.published_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+    document.getElementById('ver').innerHTML = `Versi terbaru <b>${rel.tag_name}</b> · ${d} · <a href="${rel.html_url}">catatan rilis</a>`;
+  })
+  .catch(() => { document.getElementById('ver').textContent = 'Lihat semua versi di halaman Rilis.'; });
+</script>
+</body>
+</html>
